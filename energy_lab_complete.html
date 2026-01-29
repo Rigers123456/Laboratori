@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratori i Shndërrimit të Energjisë</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Menu kartash */
+        .models-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto 30px;
+        }
+
+        .model-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .model-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .model-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .model-card .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .model-card p {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* Zona e simulimit */
+        .simulation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .simulation-container.active {
+            display: block;
+        }
+
+        .simulation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .back-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .simulation-area {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        /* Dinamo */
+        .dynamo-container {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .dynamo-wheel {
+            width: 200px;
+            height: 200px;
+            border: 10px solid #2d3748;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+            background: radial-gradient(circle, #4a5568 0%, #2d3748 100%);
+        }
+
+        .dynamo-handle {
+            position: absolute;
+            width: 80px;
+            height: 10px;
+            background: #e53e3e;
+            top: 50%;
+            left: 50%;
+            transform-origin: left center;
+            border-radius: 5px;
+        }
+
+        .dynamo-center {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #718096;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .energy-display {
+            background: #2d3748;
+            color: #48bb78;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .energy-display h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .energy-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Qark Elektrik */
+        .circuit-workspace {
+            min-height: 400px;
+            position: relative;
+            background: white;
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+        }
+
+        .component {
+            position: absolute;
+            cursor: move;
+            padding: 10px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            user-select: none;
+            transition: box-shadow 0.3s;
+        }
+
+        .component:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .component.energized {
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.6), 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .component img {
+            width: 60px;
+            height: 60px;
+            pointer-events: none;
+        }
+
+        .component-label {
+            text-align: center;
+            font-size: 0.8em;
+            margin-top: 5px;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        .energy-indicator {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: #dc2626;
+            border-radius: 50%;
+            border: 2px solid white;
+            opacity: 0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+        }
+
+        .energy-indicator.active {
+            opacity: 1;
+            background: #10b981;
+            animation: pulse-indicator 1s infinite;
+        }
+
+        @keyframes pulse-indicator {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .connection-point {
+            width: 14px;
+            height: 14px;
+            background: #fbbf24;
+            border-radius: 50%;
+            position: absolute;
+            cursor: crosshair;
+            border: 3px solid #92400e;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+
+        .connection-point:hover {
+            background: #f59e0b;
+            transform: scale(1.4);
+            border-color: #78350f;
+        }
+
+        .connection-point.connected {
+            background: #10b981;
+            border-color: #065f46;
+        }
+
+        .wire {
+            position: absolute;
+            height: 5px;
+            background: #dc2626;
+            transform-origin: left center;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            z-index: 50;
+            border-radius: 2px;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .wire.active {
+            background: #fbbf24;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.8), 0 2px 4px rgba(0,0,0,0.3);
+            animation: wireFlow 1s infinite;
+        }
+
+        @keyframes wireFlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .bulb-glow {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.8) 0%, rgba(251, 191, 36, 0) 70%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .bulb-glow.active {
+            opacity: 1;
+            animation: glow 1s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { transform: translate(-50%, -50%) scale(1); }
+            to { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .switch-lever {
+            width: 30px;
+            height: 8px;
+            background: #64748b;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: left center;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .switch-lever.on {
+            transform: translate(-50%, -50%) rotate(30deg);
+        }
+
+        .circuit-message {
+            text-align: center;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .circuit-message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+            display: block;
+        }
+
+        .circuit-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+            display: block;
+        }
+
+        .components-palette {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .components-palette h4 {
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .palette-items {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .palette-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .palette-item:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        /* Panel Diellor */
+        .solar-container {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .sun-control {
+            text-align: center;
+        }
+
+        .sun {
+            width: 120px;
+            height: 120px;
+            background: #fbbf24;
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.6);
+            margin: 0 auto 20px;
+            transition: all 0.3s;
+        }
+
+        .solar-panel {
+            width: 150px;
+            height: 100px;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            border: 4px solid #1e3a8a;
+            border-radius: 8px;
+            transform-origin: bottom center;
+            transition: transform 0.3s;
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 8px;
+        }
+
+        .solar-cell {
+            background: rgba(59, 130, 246, 0.7);
+            border: 1px solid #1e40af;
+            border-radius: 3px;
+        }
+
+        .control-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .slider-control {
+            margin-bottom: 20px;
+        }
+
+        .slider-control label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Turbina e Erës */
+        .wind-container {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .wind-turbine {
+            position: relative;
+            width: 200px;
+            height: 300px;
+        }
+
+        .turbine-tower {
+            width: 20px;
+            height: 200px;
+            background: linear-gradient(to bottom, #94a3b8 0%, #64748b 100%);
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .turbine-blades {
+            width: 150px;
+            height: 150px;
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: transform 0.05s linear;
+        }
+
+        .blade {
+            width: 70px;
+            height: 15px;
+            background: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: left center;
+            border-radius: 0 50px 50px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .blade:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg); }
+        .blade:nth-child(2) { transform: translate(-50%, -50%) rotate(120deg); }
+        .blade:nth-child(3) { transform: translate(-50%, -50%) rotate(240deg); }
+
+        .turbine-center {
+            width: 30px;
+            height: 30px;
+            background: #374151;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .wind-indicator {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .wind-lines {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .wind-line {
+            width: 30px;
+            height: 3px;
+            background: #93c5fd;
+            border-radius: 2px;
+            animation: windMove 1s infinite;
+        }
+
+        .wind-line:nth-child(2) { animation-delay: 0.2s; }
+        .wind-line:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes windMove {
+            0% { transform: translateX(-20px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(20px); opacity: 0; }
+        }
+
+        /* Info box */
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info-box h4 {
+            color: #1e40af;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #1e3a8a;
+            line-height: 1.6;
+        }
+
+        /* Quiz */
+        .quiz-box {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .quiz-box h4 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+
+        .quiz-option {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            border-color: #f59e0b;
+        }
+
+        .quiz-option.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .quiz-option.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .score-display {
+            background: #a78bfa;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        /* Responsivitet */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .models-menu { grid-template-columns: 1fr; }
+            .dynamo-container, .solar-container, .wind-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🔬 Laboratori i Shndërrimit të Energjisë</h1>
+        <p>Eksperimento dhe mëso si energjia shndërrohet nga një formë në tjetrën!</p>
+    </div>
+
+    <!-- Menu i Modeleve -->
+    <div class="models-menu" id="modelsMenu">
+        <div class="model-card" onclick="selectModel('dynamo')">
+            <div class="icon">⚙️</div>
+            <h3>Dinamo</h3>
+            <p>Mekanike → Elektrike</p>
+        </div>
+        <div class="model-card" onclick="selectModel('circuit')">
+            <div class="icon">💡</div>
+            <h3>Qark Elektrik</h3>
+            <p>Ndërto qarkun tënd</p>
+        </div>
+        <div class="model-card" onclick="selectModel('solar')">
+            <div class="icon">☀️</div>
+            <h3>Panel Diellor</h3>
+            <p>Drita → Elektrike</p>
+        </div>
+        <div class="model-card" onclick="selectModel('wind')">
+            <div class="icon">💨</div>
+            <h3>Turbina e Erës</h3>
+            <p>Kinetike → Elektrike</p>
+        </div>
+    </div>
+
+    <!-- Simulimi: DINAMO -->
+    <div class="simulation-container" id="dynamoSim">
+        <div class="simulation-header">
+            <h2>⚙️ Dinamo - Energjia Mekanike në Elektrike</h2>
+            <button class="back-btn" onclick="backToMenu()">← Kthehu</button>
+        </div>
+        
+        <div class="simulation-area">
+            <div class="dynamo-container">
+                <div>
+                    <h3 style="text-align: center; margin-bottom: 15px;">Rrotullo Dinamonë!</h3>
+                    <div class="dynamo-wheel" id="dynamoWheel" onmousedown="startRotation(event)">
+                        <div class="dynamo-handle" id="dynamoHandle"></div>
+                        <div class="dynamo-center"></div>
+                    </div>
+                    <p style="text-align: center; margin-top: 10px; color: #718096;">
+                        Kliko dhe lëviz mausin në rreth
+                    </p>
+                </div>
+                
+                <div class="energy-display">
+                    <h3>⚡ Energjia e Prodhuar</h3>
+                    <div class="energy-value" id="dynamoVoltage">0 V</div>
+                    <div style="margin-top: 10px; font-size: 1.2em;" id="dynamoPower">0 W</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4>💡 Çfarë po ndodh?</h4>
+            <p>Kur rrotullon dinamonë, lëvizja mekanike e dorës tënde shndërrohet në energji elektrike. Sa më shpejt të rrotullosh, aq më shumë tension (Volt) dhe fuqi (Watt) prodhohet. Kjo është e njëjta metodë që përdorin hidrocentralet dhe turbinat!</p>
+        </div>
+
+        <div class="quiz-box">
+            <h4>❓ Pyetje kontrolli:</h4>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">A) Dinamo shndërron energjinë elektrike në mekanike</div>
+            <div class="quiz-option" onclick="checkAnswer(this, true)">B) Dinamo shndërron energjinë mekanike në elektrike</div>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">C) Dinamo prodhon energji kimike</div>
+        </div>
+    </div>
+
+    <!-- Simulimi: QARK ELEKTRIK -->
+    <div class="simulation-container" id="circuitSim">
+        <div class="simulation-header">
+            <h2>💡 Qark Elektrik Bazë</h2>
+            <button class="back-btn" onclick="backToMenu()">← Kthehu</button>
+        </div>
+
+        <div class="components-palette">
+            <h4>🔧 Ndërto Qarkun (Kliko për të shtuar):</h4>
+            <div class="palette-items">
+                <div class="palette-item" onclick="addComponent('battery')">
+                    <div style="font-size: 2em;">🔋</div>
+                    <div style="font-size: 0.8em;">Bateri (9V)</div>
+                </div>
+                <div class="palette-item" onclick="addComponent('bulb')">
+                    <div style="font-size: 2em;">💡</div>
+                    <div style="font-size: 0.8em;">Llambë</div>
+                </div>
+                <div class="palette-item" onclick="addComponent('switch')">
+                    <div style="font-size: 2em;">🔘</div>
+                    <div style="font-size: 0.8em;">Çelës</div>
+                </div>
+            </div>
+            <button onclick="clearCircuit()" style="margin-top: 10px; padding: 8px 15px; background: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer;">🗑️ Fillo Përsëri</button>
+            <button onclick="checkCircuit()" style="margin-top: 10px; margin-left: 10px; padding: 8px 15px; background: #10b981; color: white; border: none; border-radius: 5px; cursor: pointer;">✓ Kontrollo Qarkun</button>
+        </div>
+        
+        <div class="simulation-area">
+            <div class="circuit-workspace" id="circuitWorkspace">
+                <p style="text-align: center; padding: 20px; color: #94a3b8;">
+                    <strong>Hapat:</strong><br>
+                    1️⃣ Shto një Bateri<br>
+                    2️⃣ Shto një Llambë<br>
+                    3️⃣ Shto një Çelës<br>
+                    4️⃣ Lidh pikat me klik (+ poli me llambë, llambë me çelës, çelës me - poli)<br>
+                    5️⃣ Kliko çelësin për ta ndezur!
+                </p>
+            </div>
+            <div class="circuit-message" id="circuitMessage"></div>
+        </div>
+
+        <div class="info-box">
+            <h4>💡 Çfarë po ndodh?</h4>
+            <p>Një qark elektrik ka nevojë për: <strong>Bateri</strong> (burim energjie), <strong>Llambë</strong> (konsumator), <strong>Çelës</strong> (kontroll), dhe <strong>Tela</strong> (lidhje). Qarku duhet të jetë i mbyllur që rrymë të rrjedhë. Energjia kimike e baterisë shndërrohet në energji elektrike, pastaj në dritë dhe nxehtësi te llamba!</p>
+        </div>
+
+        <div class="quiz-box">
+            <h4>❓ Pyetje kontrolli:</h4>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">A) Llamba ndizet edhe me qark të hapur</div>
+            <div class="quiz-option" onclick="checkAnswer(this, true)">B) Qarku duhet të jetë i mbyllur që llamba të ndizet</div>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">C) Çelësi nuk ndikon në funksionimin e qarkut</div>
+        </div>
+    </div>
+
+    <!-- Simulimi: PANEL DIELLOR -->
+    <div class="simulation-container" id="solarSim">
+        <div class="simulation-header">
+            <h2>☀️ Panel Diellor - Energjia Diellore në Elektrike</h2>
+            <button class="back-btn" onclick="backToMenu()">← Kthehu</button>
+        </div>
+        
+        <div class="simulation-area">
+            <div class="solar-container">
+                <div class="sun-control">
+                    <div class="sun" id="sun"></div>
+                    <p style="color: #78350f; font-weight: bold;">Dielli</p>
+                </div>
+                
+                <div>
+                    <div class="solar-panel" id="solarPanel">
+                        <div class="solar-cell"></div>
+                        <div class="solar-cell"></div>
+                        <div class="solar-cell"></div>
+                        <div class="solar-cell"></div>
+                        <div class="solar-cell"></div>
+                        <div class="solar-cell"></div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="slider-control">
+                        <label>🌞 Intensiteti i Diellit: <span id="sunIntensity">50</span>%</label>
+                        <input type="range" class="slider" min="0" max="100" value="50" id="sunSlider" oninput="updateSun()">
+                    </div>
+                    
+                    <div class="slider-control">
+                        <label>📐 Këndi i Panelit: <span id="panelAngle">0</span>°</label>
+                        <input type="range" class="slider" min="-45" max="45" value="0" id="angleSlider" oninput="updateAngle()">
+                    </div>
+                    
+                    <div class="energy-display">
+                        <h3>⚡ Energjia</h3>
+                        <div class="energy-value" id="solarPower">0 W</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4>💡 Çfarë po ndodh?</h4>
+            <p>Paneli diellor shndërron dritën e diellit në energji elektrike. Produktiviteti varet nga intensiteti i diellit dhe këndi i panelit. Këndi optimal është kur paneli është përballë diellit (0°). Kjo është energji e pastër dhe e rinovueshme!</p>
+        </div>
+
+        <div class="quiz-box">
+            <h4>❓ Pyetje kontrolli:</h4>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">A) Paneli diellor funksionon vetëm natën</div>
+            <div class="quiz-option" onclick="checkAnswer(this, true)">B) Sa më i fortë dielli, aq më shumë energji</div>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">C) Këndi i panelit nuk ka rëndësi</div>
+        </div>
+    </div>
+
+    <!-- Simulimi: TURBINA E ERËS -->
+    <div class="simulation-container" id="windSim">
+        <div class="simulation-header">
+            <h2>💨 Turbina e Erës - Energjia Kinetike në Elektrike</h2>
+            <button class="back-btn" onclick="backToMenu()">← Kthehu</button>
+        </div>
+        
+        <div class="simulation-area">
+            <div class="wind-container">
+                <div class="wind-turbine">
+                    <div class="turbine-blades" id="turbineBlades">
+                        <div class="blade"></div>
+                        <div class="blade"></div>
+                        <div class="blade"></div>
+                        <div class="turbine-center"></div>
+                    </div>
+                    <div class="turbine-tower"></div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="slider-control">
+                        <label>💨 Shpejtësia e Erës: <span id="windSpeed">30</span> km/h</label>
+                        <input type="range" class="slider" min="0" max="100" value="30" id="windSlider" oninput="updateWind()">
+                    </div>
+                    
+                    <div class="wind-indicator">
+                        <div class="wind-lines">
+                            <div class="wind-line"></div>
+                            <div class="wind-line"></div>
+                            <div class="wind-line"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="energy-display" style="margin-top: 20px;">
+                        <h3>⚡ Energjia</h3>
+                        <div class="energy-value" id="windPower">0 W</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4>💡 Çfarë po ndodh?</h4>
+            <p>Era (energji kinetike) godet fletët e turbinës dhe i bën ato të rrotullohen. Rrotullimi lidhet me një gjenerator që prodhon elektricitet. Sa më e fortë era, aq më shpejt rrotullohen fletët dhe aq më shumë energji prodhohet. Kjo është energji e pastër që nuk ndot!</p>
+        </div>
+
+        <div class="quiz-box">
+            <h4>❓ Pyetje kontrolli:</h4>
+            <div class="quiz-option" onclick="checkAnswer(this, true)">A) Era rrotullon fletët e turbinës</div>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">B) Turbina funksionon pa erë</div>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">C) Energjia e erës është kimike</div>
+        </div>
+    </div>
+
+    <!-- Skori total -->
+    <div style="position: fixed; top: 20px; right: 20px;">
+        <div class="score-display">⭐ Pikë: <span id="totalScore">0</span></div>
+    </div>
+
+    <script>
+        // Variabla globale
+        let currentModel = null;
+        let score = 0;
+        
+        // Dinamo variabla
+        let isRotating = false;
+        let rotation = 0;
+        let lastAngle = 0;
+        let rotationSpeed = 0;
+        
+        // Qark variabla
+        let components = [];
+        let componentId = 0;
+        
+        // Turbinë variabla
+        let turbineRotation = 0;
+        let windInterval = null;
+
+        // Selekto model
+        function selectModel(model) {
+            // Fshih të gjitha
+            document.querySelectorAll('.simulation-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.model-card').forEach(el => el.classList.remove('active'));
+            
+            // Shfaq të zgjedhurën
+            document.getElementById('modelsMenu').style.display = 'none';
+            currentModel = model;
+            
+            if (model === 'dynamo') {
+                document.getElementById('dynamoSim').classList.add('active');
+            } else if (model === 'circuit') {
+                document.getElementById('circuitSim').classList.add('active');
+            } else if (model === 'solar') {
+                document.getElementById('solarSim').classList.add('active');
+                updateSun();
+            } else if (model === 'wind') {
+                document.getElementById('windSim').classList.add('active');
+                updateWind();
+            }
+        }
+
+        // Kthehu në menu
+        function backToMenu() {
+            document.querySelectorAll('.simulation-container').forEach(el => el.classList.remove('active'));
+            document.getElementById('modelsMenu').style.display = 'grid';
+            currentModel = null;
+            
+            // Ndalo animacionet
+            isRotating = false;
+            if (windInterval) {
+                clearInterval(windInterval);
+                windInterval = null;
+            }
+        }
+
+        // ========== DINAMO ==========
+        function startRotation(e) {
+            isRotating = true;
+            const wheel = document.getElementById('dynamoWheel');
+            const rect = wheel.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            lastAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+            
+            document.addEventListener('mousemove', rotate);
+            document.addEventListener('mouseup', stopRotation);
+        }
+
+        function rotate(e) {
+            if (!isRotating) return;
+            
+            const wheel = document.getElementById('dynamoWheel');
+            const rect = wheel.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+            const deltaAngle = currentAngle - lastAngle;
+            
+            rotation += deltaAngle * (180 / Math.PI);
+            rotationSpeed = Math.abs(deltaAngle * 50);
+            
+            document.getElementById('dynamoHandle').style.transform = `rotate(${rotation}deg)`;
+            
+            // Llogarit energjinë
+            const voltage = Math.min(rotationSpeed * 2, 220).toFixed(1);
+            const power = Math.min(rotationSpeed * 5, 1000).toFixed(0);
+            
+            document.getElementById('dynamoVoltage').textContent = voltage + ' V';
+            document.getElementById('dynamoPower').textContent = power + ' W';
+            
+            lastAngle = currentAngle;
+        }
+
+        function stopRotation() {
+            isRotating = false;
+            document.removeEventListener('mousemove', rotate);
+            document.removeEventListener('mouseup', stopRotation);
+            
+            // Zvogëlo gradualisht
+            const fadeOut = setInterval(() => {
+                rotationSpeed *= 0.9;
+                if (rotationSpeed < 0.1) {
+                    clearInterval(fadeOut);
+                    rotationSpeed = 0;
+                    document.getElementById('dynamoVoltage').textContent = '0 V';
+                    document.getElementById('dynamoPower').textContent = '0 W';
+                } else {
+                    const voltage = Math.min(rotationSpeed * 2, 220).toFixed(1);
+                    const power = Math.min(rotationSpeed * 5, 1000).toFixed(0);
+                    document.getElementById('dynamoVoltage').textContent = voltage + ' V';
+                    document.getElementById('dynamoPower').textContent = power + ' W';
+                }
+            }, 50);
+        }
+
+        // ========== QARK ELEKTRIK ==========
+        let wires = [];
+        let connectingFrom = null;
+        let switchState = false;
+        let circuitComplete = false;
+
+        function addComponent(type) {
+            const workspace = document.getElementById('circuitWorkspace');
+            
+            // Kontrollo nëse ka vetëm një nga çdo lloj
+            const existing = components.filter(c => c.type === type);
+            if (existing.length > 0) {
+                showCircuitMessage('Mund të kesh vetëm një ' + (type === 'battery' ? 'Bateri' : type === 'bulb' ? 'Llambë' : 'Çelës') + '!', false);
+                return;
+            }
+            
+            const component = document.createElement('div');
+            component.className = 'component';
+            component.id = 'comp_' + componentId++;
+            
+            let html = '';
+            let points = [];
+            
+            if (type === 'battery') {
+                html = `
+                    <div class="energy-indicator">⚡</div>
+                    <div style="font-size: 3em; position: relative;">🔋</div>
+                    <div class="component-label">Bateri 9V</div>
+                    <div style="font-size: 0.7em; color: #ef4444; font-weight: bold;">+</div>
+                    <div style="font-size: 0.7em; color: #3b82f6; font-weight: bold; margin-top: -5px;">−</div>
+                `;
+                points = [{x: 40, y: 10, pole: 'positive'}, {x: 40, y: 80, pole: 'negative'}];
+            } else if (type === 'bulb') {
+                html = `
+                    <div class="energy-indicator">⚡</div>
+                    <div style="position: relative;">
+                        <div class="bulb-glow" id="bulbGlow_${componentId}"></div>
+                        <div style="font-size: 3em;">💡</div>
+                    </div>
+                    <div class="component-label">Llambë</div>
+                `;
+                points = [{x: 10, y: 40, pole: 'left'}, {x: 70, y: 40, pole: 'right'}];
+            } else if (type === 'switch') {
+                html = `
+                    <div class="energy-indicator">⚡</div>
+                    <div style="position: relative; height: 60px;">
+                        <div style="font-size: 2em; margin-bottom: 5px;">🔘</div>
+                        <div class="switch-lever" id="switchLever_${componentId}" onclick="toggleSwitch('${componentId}')"></div>
+                    </div>
+                    <div class="component-label">Çelës: OFF</div>
+                `;
+                points = [{x: 10, y: 30, pole: 'in'}, {x: 70, y: 30, pole: 'out'}];
+            }
+            
+            component.innerHTML = html;
+            
+            // Pozicion
+            const positions = {
+                battery: {x: 50, y: 50},
+                bulb: {x: 300, y: 50},
+                switch: {x: 300, y: 250}
+            };
+            
+            component.style.left = positions[type].x + 'px';
+            component.style.top = positions[type].y + 'px';
+            
+            workspace.appendChild(component);
+            
+            // Shto pikat e lidhjes
+            points.forEach(point => {
+                const connPoint = document.createElement('div');
+                connPoint.className = 'connection-point';
+                connPoint.style.left = point.x + 'px';
+                connPoint.style.top = point.y + 'px';
+                connPoint.onclick = () => connectPoints(component.id, point.pole);
+                component.appendChild(connPoint);
+            });
+            
+            // Drag & drop
+            makeDraggable(component, workspace);
+            
+            components.push({
+                id: component.id, 
+                type: type, 
+                element: component,
+                connections: []
+            });
+            
+            // Fshih mesazhin fillestar
+            const initialMsg = workspace.querySelector('p');
+            if (initialMsg) initialMsg.remove();
+        }
+
+        function makeDraggable(element, workspace) {
+            let isDragging = false;
+            
+            element.onmousedown = function(e) {
+                // Mos fillo drag nëse klikojmë pikë lidhjeje ose çelës
+                if (e.target.classList.contains('connection-point') || 
+                    e.target.classList.contains('switch-lever')) {
+                    return;
+                }
+                
+                isDragging = true;
+                let shiftX = e.clientX - element.getBoundingClientRect().left;
+                let shiftY = e.clientY - element.getBoundingClientRect().top;
+                
+                function moveAt(pageX, pageY) {
+                    if (!isDragging) return;
+                    
+                    const workRect = workspace.getBoundingClientRect();
+                    let newLeft = pageX - workRect.left - shiftX;
+                    let newTop = pageY - workRect.top - shiftY;
+                    
+                    newLeft = Math.max(0, Math.min(newLeft, workspace.offsetWidth - element.offsetWidth));
+                    newTop = Math.max(0, Math.min(newTop, workspace.offsetHeight - element.offsetHeight));
+                    
+                    element.style.left = newLeft + 'px';
+                    element.style.top = newTop + 'px';
+                    
+                    // Përditëso telat ndërsa lëviz
+                    updateWires();
+                }
+                
+                function onMouseMove(e) {
+                    moveAt(e.pageX, e.pageY);
+                }
+                
+                document.addEventListener('mousemove', onMouseMove);
+                
+                function stopDrag() {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', stopDrag);
+                }
+                
+                document.addEventListener('mouseup', stopDrag);
+            };
+            
+            element.ondragstart = function() {
+                return false;
+            };
+        }
+
+        function connectPoints(componentId, pole) {
+            if (!connectingFrom) {
+                // Fillojmë lidhjen
+                connectingFrom = {componentId, pole};
+                showCircuitMessage('Tani kliko pikën tjetër për ta lidhur!', true);
+                
+                // Highlight pikën
+                const comp = components.find(c => c.id === componentId);
+                const points = comp.element.querySelectorAll('.connection-point');
+                points.forEach(p => {
+                    const rect = p.getBoundingClientRect();
+                    const compRect = comp.element.getBoundingClientRect();
+                    if (Math.abs(rect.left - compRect.left - parseFloat(p.style.left)) < 5) {
+                        p.style.background = '#f59e0b';
+                    }
+                });
+            } else {
+                // Përfundojmë lidhjen
+                if (connectingFrom.componentId === componentId && connectingFrom.pole === pole) {
+                    showCircuitMessage('Nuk mund të lidhësh një pikë me veten!', false);
+                    connectingFrom = null;
+                    return;
+                }
+                
+                // Kontrollo nëse lidhja ekziston
+                const existingWire = wires.find(w => 
+                    (w.from.componentId === connectingFrom.componentId && w.from.pole === connectingFrom.pole &&
+                     w.to.componentId === componentId && w.to.pole === pole) ||
+                    (w.to.componentId === connectingFrom.componentId && w.to.pole === connectingFrom.pole &&
+                     w.from.componentId === componentId && w.from.pole === pole)
+                );
+                
+                if (existingWire) {
+                    showCircuitMessage('Këto pika janë të lidhura tashmë!', false);
+                    connectingFrom = null;
+                    return;
+                }
+                
+                // Krijo telën
+                createWire(connectingFrom, {componentId, pole});
+                
+                connectingFrom = null;
+                showCircuitMessage('Lidhje u krijua! ✓', true);
+                
+                // Reset colors
+                document.querySelectorAll('.connection-point').forEach(p => {
+                    if (!p.classList.contains('connected')) {
+                        p.style.background = '#fbbf24';
+                    }
+                });
+            }
+        }
+
+        function createWire(from, to) {
+            const workspace = document.getElementById('circuitWorkspace');
+            const wire = document.createElement('div');
+            wire.className = 'wire';
+            
+            const wireObj = {from, to, element: wire};
+            wires.push(wireObj);
+            workspace.appendChild(wire);
+            
+            // Shëno pikat si të lidhura
+            markPointConnected(from.componentId, from.pole);
+            markPointConnected(to.componentId, to.pole);
+            
+            // Ruaj lidhjet
+            const fromComp = components.find(c => c.id === from.componentId);
+            const toComp = components.find(c => c.id === to.componentId);
+            if (fromComp) fromComp.connections.push({to: to.componentId, pole: to.pole});
+            if (toComp) toComp.connections.push({to: from.componentId, pole: from.pole});
+            
+            // Vizato telën menjëherë
+            setTimeout(() => updateWires(), 10);
+        }
+
+        function markPointConnected(componentId, pole) {
+            const comp = components.find(c => c.id === componentId);
+            const points = comp.element.querySelectorAll('.connection-point');
+            // Gjej pikën e duhur dhe shëno si connected
+            points.forEach(p => p.classList.add('connected'));
+        }
+
+        function updateWires() {
+            const workspace = document.getElementById('circuitWorkspace');
+            
+            wires.forEach(wire => {
+                const fromComp = components.find(c => c.id === wire.from.componentId);
+                const toComp = components.find(c => c.id === wire.to.componentId);
+                
+                if (!fromComp || !toComp) return;
+                
+                // Gjej pozicionet absolute të komponentëve
+                const fromCompRect = fromComp.element.getBoundingClientRect();
+                const toCompRect = toComp.element.getBoundingClientRect();
+                const workRect = workspace.getBoundingClientRect();
+                
+                // Llogarit qendrën e secilit komponent
+                let x1, y1, x2, y2;
+                
+                // Pozicionet bazuar në llojin e komponentit dhe polen
+                if (fromComp.type === 'battery') {
+                    x1 = parseFloat(fromComp.element.style.left) + 40;
+                    y1 = parseFloat(fromComp.element.style.top) + (wire.from.pole === 'positive' ? 10 : 80);
+                } else if (fromComp.type === 'bulb') {
+                    x1 = parseFloat(fromComp.element.style.left) + (wire.from.pole === 'left' ? 10 : 70);
+                    y1 = parseFloat(fromComp.element.style.top) + 40;
+                } else if (fromComp.type === 'switch') {
+                    x1 = parseFloat(fromComp.element.style.left) + (wire.from.pole === 'in' ? 10 : 70);
+                    y1 = parseFloat(fromComp.element.style.top) + 30;
+                }
+                
+                if (toComp.type === 'battery') {
+                    x2 = parseFloat(toComp.element.style.left) + 40;
+                    y2 = parseFloat(toComp.element.style.top) + (wire.to.pole === 'positive' ? 10 : 80);
+                } else if (toComp.type === 'bulb') {
+                    x2 = parseFloat(toComp.element.style.left) + (wire.to.pole === 'left' ? 10 : 70);
+                    y2 = parseFloat(toComp.element.style.top) + 40;
+                } else if (toComp.type === 'switch') {
+                    x2 = parseFloat(toComp.element.style.left) + (wire.to.pole === 'in' ? 10 : 70);
+                    y2 = parseFloat(toComp.element.style.top) + 30;
+                }
+                
+                // Llogarit gjatësinë dhe këndin
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                // Apliko stilet
+                wire.element.style.left = x1 + 'px';
+                wire.element.style.top = y1 + 'px';
+                wire.element.style.width = length + 'px';
+                wire.element.style.transform = `rotate(${angle}deg)`;
+            });
+        }
+
+        function toggleSwitch(componentId) {
+            switchState = !switchState;
+            const lever = document.getElementById('switchLever_' + componentId);
+            const comp = components.find(c => c.id === 'comp_' + componentId);
+            const label = comp.element.querySelector('.component-label');
+            
+            if (switchState) {
+                lever.classList.add('on');
+                label.textContent = 'Çelës: ON';
+            } else {
+                lever.classList.remove('on');
+                label.textContent = 'Çelës: OFF';
+            }
+            
+            checkCircuitStatus();
+        }
+
+        function checkCircuit() {
+            const battery = components.find(c => c.type === 'battery');
+            const bulb = components.find(c => c.type === 'bulb');
+            const switchComp = components.find(c => c.type === 'switch');
+            
+            if (!battery || !bulb || !switchComp) {
+                showCircuitMessage('❌ Duhen të tre komponentët: Bateri, Llambë dhe Çelës!', false);
+                return;
+            }
+            
+            if (wires.length < 3) {
+                showCircuitMessage('❌ Duhen të paktën 3 lidhje për një qark të plotë!', false);
+                return;
+            }
+            
+            // Kontrollo lidhjet e sakta
+            const hasPositiveToBulb = wires.some(w => 
+                (w.from.componentId === battery.id && w.from.pole === 'positive' && w.to.componentId === bulb.id) ||
+                (w.to.componentId === battery.id && w.to.pole === 'positive' && w.from.componentId === bulb.id)
+            );
+            
+            const hasBulbToSwitch = wires.some(w =>
+                (w.from.componentId === bulb.id && w.to.componentId === switchComp.id) ||
+                (w.to.componentId === bulb.id && w.from.componentId === switchComp.id)
+            );
+            
+            const hasSwitchToNegative = wires.some(w =>
+                (w.from.componentId === switchComp.id && w.to.componentId === battery.id && w.to.pole === 'negative') ||
+                (w.to.componentId === switchComp.id && w.from.componentId === battery.id && w.from.pole === 'negative')
+            );
+            
+            if (hasPositiveToBulb && hasBulbToSwitch && hasSwitchToNegative) {
+                circuitComplete = true;
+                showCircuitMessage('✅ Përgëzime! Qarku është i saktë! Tani kliko çelësin për ta ndezur llambën!', true);
+                checkCircuitStatus();
+            } else {
+                showCircuitMessage('❌ Lidhjet nuk janë të sakta! Duhet: + Poli → Llambë → Çelës → - Poli', false);
+            }
+        }
+
+        function checkCircuitStatus() {
+            const bulb = components.find(c => c.type === 'bulb');
+            if (!bulb) return;
+            
+            const bulbGlow = bulb.element.querySelector('.bulb-glow');
+            
+            if (circuitComplete && switchState) {
+                // Ndiz llambën
+                bulbGlow.classList.add('active');
+                
+                // Ndiz treguesit e energjisë në të gjitha pajisjet
+                components.forEach(comp => {
+                    const indicator = comp.element.querySelector('.energy-indicator');
+                    if (indicator) {
+                        indicator.classList.add('active');
+                    }
+                    comp.element.classList.add('energized');
+                });
+                
+                // Ndiz telat
+                wires.forEach(wire => {
+                    wire.element.classList.add('active');
+                });
+                
+                showCircuitMessage('💡 Llamba u ndez! Energjia po rrjedh në të gjithë qarkun! ⚡', true);
+            } else {
+                // Fik gjithçka
+                bulbGlow.classList.remove('active');
+                
+                components.forEach(comp => {
+                    const indicator = comp.element.querySelector('.energy-indicator');
+                    if (indicator) {
+                        indicator.classList.remove('active');
+                    }
+                    comp.element.classList.remove('energized');
+                });
+                
+                wires.forEach(wire => {
+                    wire.element.classList.remove('active');
+                });
+                
+                if (circuitComplete && !switchState) {
+                    showCircuitMessage('Qarku është gati, por çelësi është OFF. Ndize çelësin! 🔘', true);
+                }
+            }
+        }
+
+        function showCircuitMessage(message, isSuccess) {
+            const msgBox = document.getElementById('circuitMessage');
+            msgBox.textContent = message;
+            msgBox.className = 'circuit-message ' + (isSuccess ? 'success' : 'error');
+            
+            if (!isSuccess) {
+                setTimeout(() => {
+                    msgBox.className = 'circuit-message';
+                }, 4000);
+            }
+        }
+
+        function clearCircuit() {
+            const workspace = document.getElementById('circuitWorkspace');
+            workspace.innerHTML = `<p style="text-align: center; padding: 20px; color: #94a3b8;">
+                <strong>Hapat:</strong><br>
+                1️⃣ Shto një Bateri<br>
+                2️⃣ Shto një Llambë<br>
+                3️⃣ Shto një Çelës<br>
+                4️⃣ Lidh pikat me klik (+ poli me llambë, llambë me çelës, çelës me - poli)<br>
+                5️⃣ Kliko çelësin për ta ndezur!
+            </p>`;
+            components = [];
+            componentId = 0;
+            wires = [];
+            connectingFrom = null;
+            switchState = false;
+            circuitComplete = false;
+            document.getElementById('circuitMessage').className = 'circuit-message';
+        }
+
+        // ========== PANEL DIELLOR ==========
+        function updateSun() {
+            const intensity = document.getElementById('sunSlider').value;
+            document.getElementById('sunIntensity').textContent = intensity;
+            
+            const sun = document.getElementById('sun');
+            const scale = 0.7 + (intensity / 100) * 0.5;
+            sun.style.transform = `scale(${scale})`;
+            sun.style.boxShadow = `0 0 ${intensity * 0.6}px rgba(251, 191, 36, ${intensity / 100})`;
+            
+            calculateSolarPower();
+        }
+
+        function updateAngle() {
+            const angle = document.getElementById('angleSlider').value;
+            document.getElementById('panelAngle').textContent = angle;
+            
+            const panel = document.getElementById('solarPanel');
+            panel.style.transform = `rotate(${angle}deg)`;
+            
+            calculateSolarPower();
+        }
+
+        function calculateSolarPower() {
+            const intensity = parseInt(document.getElementById('sunSlider').value);
+            const angle = parseInt(document.getElementById('angleSlider').value);
+            
+            // Formula: fuqia varet nga intensiteti dhe këndi
+            const angleEfficiency = Math.cos(angle * Math.PI / 180);
+            const power = (intensity * angleEfficiency * 3).toFixed(0);
+            
+            document.getElementById('solarPower').textContent = Math.max(0, power) + ' W';
+        }
+
+        // ========== TURBINA E ERËS ==========
+        function updateWind() {
+            const speed = document.getElementById('windSlider').value;
+            document.getElementById('windSpeed').textContent = speed;
+            
+            // Ndalo intervalin e vjetër
+            if (windInterval) clearInterval(windInterval);
+            
+            // Llogarit fuqinë
+            const power = (speed * speed * 0.1).toFixed(0);
+            document.getElementById('windPower').textContent = power + ' W';
+            
+            // Rrotullim i turbinës
+            if (speed > 0) {
+                const rotationSpeed = speed / 5;
+                windInterval = setInterval(() => {
+                    turbineRotation += rotationSpeed;
+                    document.getElementById('turbineBlades').style.transform = `translateX(-50%) rotate(${turbineRotation}deg)`;
+                }, 16);
+            }
+        }
+
+        // ========== QUIZ ==========
+        function checkAnswer(element, isCorrect) {
+            // Mos lejo përsëritje
+            if (element.classList.contains('correct') || element.classList.contains('wrong')) return;
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                score += 10;
+                element.innerHTML += ' ✅ Saktë!';
+            } else {
+                element.classList.add('wrong');
+                element.innerHTML += ' ❌ Gabim!';
+            }
+            
+            document.getElementById('totalScore').textContent = score;
+        }
+
+        // Inicializim
+        window.onload = function() {
+            // Desktop dhe mobile support për dinamo
+            document.getElementById('dynamoWheel').addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                startRotation({clientX: touch.clientX, clientY: touch.clientY});
+            });
+        };
+    </script>
+</body>
+</html>
